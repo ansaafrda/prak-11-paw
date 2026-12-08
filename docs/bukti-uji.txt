@@ -1,0 +1,92 @@
+
+=== 1. GET / ===
+{"pesan":"API KRS berjalan"}
+=== 2. GET /matkul (batas bawaan 5+A=6) ===
+[{"kode":"IF25-22014","nama":"Pengembangan Aplikasi Web","sks":3},{"kode":"IF25-22017","nama":"Pengembangan Aplikasi Mobile","sks":3},{"kode":"IF25-21012","nama":"Basis Data","sks":3},{"kode":"IF25-21099","nama":"Kerja Praktik","sks":2}]
+=== 3. GET /matkul?sks=3 ===
+[{"kode":"IF25-22014","nama":"Pengembangan Aplikasi Web","sks":3},{"kode":"IF25-22017","nama":"Pengembangan Aplikasi Mobile","sks":3},{"kode":"IF25-21012","nama":"Basis Data","sks":3}]
+=== 4. GET /matkul?sks=2 ===
+[{"kode":"IF25-21099","nama":"Kerja Praktik","sks":2}]
+=== 5. GET /matkul?batas=2 ===
+[{"kode":"IF25-22014","nama":"Pengembangan Aplikasi Web","sks":3},{"kode":"IF25-22017","nama":"Pengembangan Aplikasi Mobile","sks":3}]
+=== 6. GET /matkul/IF25-22014 ===
+{"kode":"IF25-22014","nama":"Pengembangan Aplikasi Web","sks":3}
+HTTP 200
+
+=== 7. GET /matkul/IF25-99999 (404) ===
+{"detail":"Mata kuliah dengan kode IF25-99999 tidak ditemukan"}
+HTTP 404
+
+=== 8. GET /matkul?sks=tiga (422) ===
+{"detail":[{"type":"int_parsing","loc":["query","sks"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"tiga"}]}
+HTTP 422
+
+=== 9. GET /halo/Annisa ===
+{"pesan":"Halo, Annisa!"}
+=== 10. POST /matkul valid (201) ===
+{"kode":"IF25-21020","nama":"Jaringan Komputer","sks":3}
+HTTP 201
+
+=== 11. POST /matkul kode sudah ada (409) ===
+{"detail":"Mata kuliah dengan kode IF25-21020 sudah ada"}
+HTTP 409
+
+=== 12a. POST body salah: kode tidak berpola IF00-00000 (422) ===
+{"detail":[{"type":"string_pattern_mismatch","loc":["body","kode"],"msg":"String should match pattern '^IF\\d{2}-\\d{5}$'","input":"PAW-123","ctx":{"pattern":"^IF\\d{2}-\\d{5}$"}}]}
+HTTP 422
+
+=== 12b. POST body salah: nama kurang dari 3 huruf (422) ===
+{"detail":[{"type":"string_too_short","loc":["body","nama"],"msg":"String should have at least 3 characters","input":"AI","ctx":{"min_length":3}}]}
+HTTP 422
+
+=== 12c. POST body salah: SKS 9 (422) ===
+{"detail":[{"type":"less_than_equal","loc":["body","sks"],"msg":"Input should be less than or equal to 6","input":9,"ctx":{"le":6}}]}
+HTTP 422
+
+=== 12d. POST body salah: SKS diisi teks (422) ===
+{"detail":[{"type":"int_parsing","loc":["body","sks"],"msg":"Input should be a valid integer, unable to parse string as an integer","input":"tiga"}]}
+HTTP 422
+
+=== 13. PUT /matkul/IF25-21020 (200) ===
+{"kode":"IF25-21020","nama":"Jaringan Komputer Lanjut","sks":2}
+HTTP 200
+
+=== 14. PUT /matkul/IF25-99999 (404) ===
+{"detail":"Mata kuliah dengan kode IF25-99999 tidak ditemukan"}
+HTTP 404
+
+=== 15. DELETE /matkul/IF25-21020 (204) ===
+
+HTTP 204
+
+=== 16. DELETE lagi (404) ===
+{"detail":"Mata kuliah dengan kode IF25-21020 tidak ditemukan"}
+HTTP 404
+
+=== 17. GET /matkul setelah hapus (kembali 4 data) ===
+[{"kode":"IF25-22014","nama":"Pengembangan Aplikasi Web","sks":3},{"kode":"IF25-22017","nama":"Pengembangan Aplikasi Mobile","sks":3},{"kode":"IF25-21012","nama":"Basis Data","sks":3},{"kode":"IF25-21099","nama":"Kerja Praktik","sks":2}]
+=== 18. CORS: header untuk Origin http://localhost:3000 ===
+HTTP/1.1 200 OK
+date: Tue, 08 Dec 2026 16:46:56 GMT
+server: uvicorn
+content-length: 237
+content-type: application/json
+access-control-allow-credentials: true
+access-control-allow-origin: http://localhost:3000
+vary: Origin
+
+[{"kode":"IF25-22014","nama":"Pengembangan Aplikasi Web","sks":3},{"kode":"IF25-22017","nama":"Pengembangan Aplikasi Mobile","sks":3},{"kode":"IF25-21012","nama":"Basis Data","sks":3},{"kode":"IF25-21099","nama":"Kerja Praktik","sks":2}]
+=== 19. CORS preflight OPTIONS ===
+HTTP/1.1 200 OK
+date: Tue, 08 Dec 2026 16:46:56 GMT
+server: uvicorn
+vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network
+access-control-allow-methods: DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY
+access-control-max-age: 600
+access-control-allow-credentials: true
+access-control-allow-origin: http://localhost:3000
+access-control-allow-headers: content-type
+content-length: 2
+content-type: text/plain; charset=utf-8
+
+OK
